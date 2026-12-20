@@ -15,15 +15,94 @@
           <p>Validate disc boot behavior by <strong>Game ID</strong>, update state, network condition, and error code.</p>
         </div>
         <div class="header-actions">
+          <button id="toggleFormBtn" class="nav-btn nav-primary" type="button">+ Add Entry</button>
           <button id="exportBtn" class="nav-btn" type="button">Export games.json</button>
           <label class="nav-btn" style="cursor: pointer;">
             Import JSON
             <input id="importInput" type="file" accept=".json" style="display: none;" />
           </label>
-          <a class="nav-btn nav-primary" href="./generator.html">+ Add to Local DB</a>
+          <button id="clearLocalBtn" class="nav-btn btn-danger-outline" type="button" style="display: none;">Clear Local DB</button>
         </div>
       </header>
 
+      <!-- Collapsible Inline Generator -->
+      <section id="generatorSection" class="generator-card" style="display: none;">
+        <div class="gen-header">
+          <div>
+            <h2>Add Game Entry</h2>
+            <p>Save directly to your local browser database or submit to the public GitHub repository.</p>
+          </div>
+          <button id="closeFormBtn" class="btn-reset" type="button">Close ×</button>
+        </div>
+
+        <div id="toast" class="toast"></div>
+
+        <div class="form-grid">
+          <label>Game ID *
+            <input id="genGameId" placeholder="e.g. BLES01807" />
+          </label>
+          <label>Title *
+            <input id="genTitle" placeholder="e.g. Grand Theft Auto V" />
+          </label>
+          <label>Disc Launch
+            <select id="genDiscLaunch">
+              <option value="OK">OK</option>
+              <option value="ERROR">ERROR</option>
+            </select>
+          </label>
+          <label>Without Update
+            <input id="genWithoutUpdate" value="OK (v1.00)" />
+          </label>
+          <label>With Update
+            <input id="genWithUpdate" value="OK (v1.01)" />
+          </label>
+          <label>Install State
+            <select id="genInstalledStatus">
+              <option value="Disc only (No HDD install)">Disc only (No HDD install)</option>
+              <option value="Disc + Game Data installed">Disc + Game Data installed</option>
+              <option value="Disc + Digital version installed">Disc + Digital version installed</option>
+              <option value="No data installed">No data installed</option>
+            </select>
+          </label>
+          <label>Console Connected
+            <select id="genConsoleConnected">
+              <option value="Yes (Internet)">Yes (Internet)</option>
+              <option value="No (Offline)">No (Offline)</option>
+            </select>
+          </label>
+          <label>Console Online
+            <select id="genConsoleOnline">
+              <option value="PSN Signed In">PSN Signed In</option>
+              <option value="PSN Signed Out">PSN Signed Out</option>
+            </select>
+          </label>
+          <label>Error Code (select or type)
+            <input id="genErrorCode" list="errorCodesList" value="None" placeholder="e.g. 80010017 or None" />
+            <datalist id="errorCodesList">
+              <option value="None"></option>
+              <option value="80010017"></option>
+              <option value="80010006"></option>
+              <option value="8001002B"></option>
+              <option value="80010514"></option>
+            </datalist>
+          </label>
+          <label class="full-width">Custom Explanation
+            <input id="genCustomExplanation" placeholder="Specific behavior note (optional)..." />
+          </label>
+        </div>
+
+        <div class="gen-footer">
+          <pre id="genOutput">{}</pre>
+          <div class="gen-actions">
+            <button id="genResetBtn" class="btn-reset" type="button">Clear Form</button>
+            <button id="genCopyBtn" class="btn-copy" type="button">Copy JSON</button>
+            <button id="genSaveLocalBtn" class="btn-save" type="button">Save to Local DB</button>
+            <button id="genSubmitGithubBtn" class="btn-submit" type="button">Submit to Public DB</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Stats -->
       <section class="stats-grid" aria-label="Database summary">
         <div class="stat-card">
           <span class="stat-label">Total Entries</span>
@@ -43,6 +122,7 @@
         </div>
       </section>
 
+      <!-- Search & Filters -->
       <section class="toolbar-card">
         <div class="search-box">
           <input
@@ -71,6 +151,7 @@
         </div>
       </section>
 
+      <!-- Table -->
       <section class="table-card">
         <div class="table-wrapper">
           <table>
