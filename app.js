@@ -1,5 +1,6 @@
 const STORAGE_KEY = 'ps3_disc_checker_local_db';
 const GITHUB_REPO = 'Zer01neDev/ps3-disc-checker';
+const GAME_ID_REGEX = /^[A-Z]{4}[0-9]{5}$/;
 
 // Table & Filter elements
 const searchInput = document.getElementById('searchInput');
@@ -90,6 +91,13 @@ function deleteLocalEntry(localId) {
   refreshUI();
 }
 
+function formatLaunchBadge(value) {
+  const upper = (value || '').toUpperCase();
+  const isYes = upper.includes('YES') || upper === 'OK';
+  const badgeClass = isYes ? 'badge-ok' : 'badge-err';
+  return `<span class="badge ${badgeClass}">${value}</span>`;
+}
+
 function buildExplanationHTML(game) {
   const errorInfo = errorsDict[game.errorCode];
   let html = '';
@@ -113,7 +121,7 @@ function renderTable(list) {
   tableBody.innerHTML = '';
 
   if (list.length === 0) {
-    tableBody.innerHTML = `<tr><td colspan="10" class="empty-state">No matching Game ID, title, or error code found.</td></tr>`;
+    tableBody.innerHTML = `<tr><td colspan="10" class="empty-state">No entries found. Click <strong>+ Add Entry</strong> to add the first game.</td></tr>`;
     return;
   }
 
@@ -136,8 +144,8 @@ function renderTable(list) {
       <td><span class="game-id">${game.gameId}</span></td>
       <td class="game-title">${game.title}${localTag}</td>
       <td><span class="badge ${badgeClass}">${game.discLaunch}</span></td>
-      <td>${game.withoutUpdate}</td>
-      <td>${game.withUpdate}</td>
+      <td>${formatLaunchBadge(game.withoutUpdate)}</td>
+      <td>${formatLaunchBadge(game.withUpdate)}</td>
       <td>${game.installedStatus}</td>
       <td>
         <div class="net-stack">
@@ -190,17 +198,21 @@ function filterGames() {
 }
 
 // Generator Logic
+function sanitizeGameId(val) {
+  return val.replace(/[^a-zA-Z0-9]/g, '').toUpperCase().slice(0, 9);
+}
+
 function buildEntry() {
   const rawError = document.getElementById('genErrorCode').value.trim();
   const errorCode =
     rawError.toLowerCase() === 'none' || rawError === '' ? 'None' : rawError.toUpperCase();
 
   return {
-    gameId: document.getElementById('genGameId').value.trim().toUpperCase(),
+    gameId: sanitizeGameId(document.getElementById('genGameId').value),
     title: document.getElementById('genTitle').value.trim(),
     discLaunch: document.getElementById('genDiscLaunch').value,
-    withoutUpdate: document.getElementById('genWithoutUpdate').value.trim(),
-    withUpdate: document.getElementById('genWithUpdate').value.trim(),
+    withoutUpdate: document.getElementById('genWithoutUpdate').value,
+    withUpdate: document.getElementById('genWithUpdate').value,
     installedStatus: document.getElementById('genInstalledStatus').value,
     consoleConnected: document.getElementById('genConsoleConnected').value,
     consoleOnline: document.getElementById('genConsoleOnline').value,
@@ -209,11 +221,26 @@ function buildEntry() {
   };
 }
 
+function validateEntry(entry) {
+  if (!GAME_ID_REGEX.test(entry.gameId)) {
+    alert('Game ID must be exactly 9 characters: 4 letters followed by 5 digits (e.g., BLES01807).');
+    return false;
+  }
+  if (!entry.title) {
+    alert('Please enter a Game Title.');
+    return false;
+  }
+  return true;
+}
+
 function updateGenPreview() {
+  const gameIdInput = document.getElementById('genGameId');
+  gameIdInput.value = sanitizeGameId(gameIdInput.value);
+
   const entry = buildEntry();
   const preview = {
     ...entry,
-    gameId: entry.gameId || 'XXXX00000',
+    gameId: entry.gameId || 'BLES00000',
     title: entry.title || 'Untitled',
   };
   genOutput.textContent = JSON.stringify(preview, null, 2);
@@ -223,8 +250,8 @@ function resetGenForm() {
   document.getElementById('genGameId').value = '';
   document.getElementById('genTitle').value = '';
   document.getElementById('genDiscLaunch').value = 'OK';
-  document.getElementById('genWithoutUpdate').value = 'OK (v1.00)';
-  document.getElementById('genWithUpdate').value = 'OK (v1.01)';
+  document.getElementById('genWithoutUpdate').value = 'Launch YES';
+  document.getElementById('genWithUpdate').value = 'Launch YES';
   document.getElementById('genInstalledStatus').value = 'Disc only (No HDD install)';
   document.getElementById('genConsoleConnected').value = 'Yes (Internet)';
   document.getElementById('genConsoleOnline').value = 'PSN Signed In';
@@ -268,10 +295,8 @@ genCopyBtn.addEventListener('click', () => {
 
 genSaveLocalBtn.addEventListener('click', () => {
   const entry = buildEntry();
-  if (!entry.gameId || !entry.title) {
-    alert('Please enter at least a Game ID and a Title.');
-    return;
-  }
+  if (!validateEntry(entry)) return;
+
   const existing = getLocalGames();
   entry._localId = Date.now();
   existing.unshift(entry);
@@ -284,10 +309,8 @@ genSaveLocalBtn.addEventListener('click', () => {
 
 genSubmitGithubBtn.addEventListener('click', () => {
   const entry = buildEntry();
-  if (!entry.gameId || !entry.title) {
-    alert('Please enter at least a Game ID and a Title.');
-    return;
-  }
+  if (!validateEntry(entry)) return;
+
   const issueTitle = encodeURIComponent(`[Game Submission] ${entry.gameId} - ${entry.title}`);
   const issueBody = encodeURIComponent(
     `### Submitted Game Entry\n\n\`\`\`json\n${JSON.stringify(entry, null, 2)}\n\`\`\``
