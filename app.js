@@ -1,5 +1,7 @@
 const STORAGE_KEY = 'ps3_disc_checker_local_db';
+const GITHUB_REPO = 'Zer01neDev/ps3-disc-checker';
 
+// Table & Filter elements
 const searchInput = document.getElementById('searchInput');
 const statusFilter = document.getElementById('statusFilter');
 const networkFilter = document.getElementById('networkFilter');
@@ -7,12 +9,38 @@ const sourceFilter = document.getElementById('sourceFilter');
 const resetFiltersBtn = document.getElementById('resetFiltersBtn');
 const exportBtn = document.getElementById('exportBtn');
 const importInput = document.getElementById('importInput');
+const clearLocalBtn = document.getElementById('clearLocalBtn');
 const tableBody = document.getElementById('tableBody');
 
+// Stats elements
 const statTotal = document.getElementById('statTotal');
 const statOk = document.getElementById('statOk');
 const statErr = document.getElementById('statErr');
 const statLocal = document.getElementById('statLocal');
+
+// Inline Generator elements
+const toggleFormBtn = document.getElementById('toggleFormBtn');
+const closeFormBtn = document.getElementById('closeFormBtn');
+const generatorSection = document.getElementById('generatorSection');
+const toast = document.getElementById('toast');
+const genOutput = document.getElementById('genOutput');
+const genResetBtn = document.getElementById('genResetBtn');
+const genCopyBtn = document.getElementById('genCopyBtn');
+const genSaveLocalBtn = document.getElementById('genSaveLocalBtn');
+const genSubmitGithubBtn = document.getElementById('genSubmitGithubBtn');
+
+const genFieldIds = [
+  'genGameId',
+  'genTitle',
+  'genDiscLaunch',
+  'genWithoutUpdate',
+  'genWithUpdate',
+  'genInstalledStatus',
+  'genConsoleConnected',
+  'genConsoleOnline',
+  'genErrorCode',
+  'genCustomExplanation',
+];
 
 let remoteGames = [];
 let errorsDict = {};
@@ -39,16 +67,20 @@ async function init() {
   remoteGames = await gamesRes.json();
   errorsDict = await errorsRes.json();
 
+  updateGenPreview();
   refreshUI();
 }
 
 function refreshUI() {
   const all = getAllGames();
+  const localCount = getLocalGames().length;
+
   statTotal.textContent = all.length;
   statOk.textContent = all.filter((g) => g.discLaunch.toUpperCase() === 'OK').length;
   statErr.textContent = all.filter((g) => g.discLaunch.toUpperCase() !== 'OK').length;
-  statLocal.textContent = getLocalGames().length;
+  statLocal.textContent = localCount;
 
+  clearLocalBtn.style.display = localCount > 0 ? 'inline-block' : 'none';
   filterGames();
 }
 
@@ -157,6 +189,113 @@ function filterGames() {
   renderTable(filtered);
 }
 
+// Generator Logic
+function buildEntry() {
+  const rawError = document.getElementById('genErrorCode').value.trim();
+  const errorCode =
+    rawError.toLowerCase() === 'none' || rawError === '' ? 'None' : rawError.toUpperCase();
+
+  return {
+    gameId: document.getElementById('genGameId').value.trim().toUpperCase(),
+    title: document.getElementById('genTitle').value.trim(),
+    discLaunch: document.getElementById('genDiscLaunch').value,
+    withoutUpdate: document.getElementById('genWithoutUpdate').value.trim(),
+    withUpdate: document.getElementById('genWithUpdate').value.trim(),
+    installedStatus: document.getElementById('genInstalledStatus').value,
+    consoleConnected: document.getElementById('genConsoleConnected').value,
+    consoleOnline: document.getElementById('genConsoleOnline').value,
+    errorCode: errorCode,
+    customExplanation: document.getElementById('genCustomExplanation').value.trim(),
+  };
+}
+
+function updateGenPreview() {
+  const entry = buildEntry();
+  const preview = {
+    ...entry,
+    gameId: entry.gameId || 'XXXX00000',
+    title: entry.title || 'Untitled',
+  };
+  genOutput.textContent = JSON.stringify(preview, null, 2);
+}
+
+function resetGenForm() {
+  document.getElementById('genGameId').value = '';
+  document.getElementById('genTitle').value = '';
+  document.getElementById('genDiscLaunch').value = 'OK';
+  document.getElementById('genWithoutUpdate').value = 'OK (v1.00)';
+  document.getElementById('genWithUpdate').value = 'OK (v1.01)';
+  document.getElementById('genInstalledStatus').value = 'Disc only (No HDD install)';
+  document.getElementById('genConsoleConnected').value = 'Yes (Internet)';
+  document.getElementById('genConsoleOnline').value = 'PSN Signed In';
+  document.getElementById('genErrorCode').value = 'None';
+  document.getElementById('genCustomExplanation').value = '';
+  updateGenPreview();
+}
+
+function showToast(msg) {
+  toast.textContent = msg;
+  toast.style.display = 'block';
+  setTimeout(() => {
+    toast.style.display = 'none';
+  }, 3000);
+}
+
+toggleFormBtn.addEventListener('click', () => {
+  const isHidden = generatorSection.style.display === 'none';
+  generatorSection.style.display = isHidden ? 'block' : 'none';
+});
+
+closeFormBtn.addEventListener('click', () => {
+  generatorSection.style.display = 'none';
+});
+
+genFieldIds.forEach((id) => {
+  const el = document.getElementById(id);
+  el.addEventListener('input', updateGenPreview);
+  el.addEventListener('change', updateGenPreview);
+});
+
+genResetBtn.addEventListener('click', resetGenForm);
+
+genCopyBtn.addEventListener('click', () => {
+  navigator.clipboard.writeText(genOutput.textContent);
+  genCopyBtn.textContent = 'Copied!';
+  setTimeout(() => {
+    genCopyBtn.textContent = 'Copy JSON';
+  }, 1800);
+});
+
+genSaveLocalBtn.addEventListener('click', () => {
+  const entry = buildEntry();
+  if (!entry.gameId || !entry.title) {
+    alert('Please enter at least a Game ID and a Title.');
+    return;
+  }
+  const existing = getLocalGames();
+  entry._localId = Date.now();
+  existing.unshift(entry);
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(existing));
+
+  showToast(`Saved "${entry.gameId} - ${entry.title}" to Local DB!`);
+  resetGenForm();
+  refreshUI();
+});
+
+genSubmitGithubBtn.addEventListener('click', () => {
+  const entry = buildEntry();
+  if (!entry.gameId || !entry.title) {
+    alert('Please enter at least a Game ID and a Title.');
+    return;
+  }
+  const issueTitle = encodeURIComponent(`[Game Submission] ${entry.gameId} - ${entry.title}`);
+  const issueBody = encodeURIComponent(
+    `### Submitted Game Entry\n\n\`\`\`json\n${JSON.stringify(entry, null, 2)}\n\`\`\``
+  );
+  window.open(`https://github.com{GITHUB_REPO}/issues/new?title=${issueTitle}&body=${issueBody}`, '_blank');
+});
+
+// Export / Import / Clear
 exportBtn.addEventListener('click', () => {
   const cleanData = getAllGames().map(({ _isLocal, _localId, ...rest }) => rest);
   const blob = new Blob([JSON.stringify(cleanData, null, 2)], { type: 'application/json' });
@@ -188,6 +327,13 @@ importInput.addEventListener('change', (e) => {
     }
   };
   reader.readAsText(file);
+});
+
+clearLocalBtn.addEventListener('click', () => {
+  if (confirm('Delete all local entries from this browser?')) {
+    localStorage.removeItem(STORAGE_KEY);
+    refreshUI();
+  }
 });
 
 resetFiltersBtn.addEventListener('click', () => {
