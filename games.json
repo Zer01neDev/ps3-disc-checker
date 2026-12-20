@@ -1,13 +1,25 @@
 [
   {
+    "gameId": "BLES01807",
+    "title": "Grand Theft Auto V",
+    "discLaunch": "OK",
+    "withoutUpdate": "Launch YES",
+    "withUpdate": "Launch YES",
+    "installedStatus": "Disc only (No HDD install)",
+    "consoleConnected": "No (Offline)",
+    "consoleOnline": "PSN Signed Out",
+    "errorCode": "None",
+    "customExplanation": ""
+  },
+  {
     "gameId": "BLES01386",
     "title": "Rayman® Origins",
     "discLaunch": "OK",
     "withoutUpdate": "Launch YES",
     "withUpdate": "Launch YES",
     "installedStatus": "Disc only (No HDD install)",
-    "consoleConnected": "Yes (Internet)",
-    "consoleOnline": "PSN Signed In",
+    "consoleConnected": "No (Offline)",
+    "consoleOnline": "PSN Signed Out",
     "errorCode": "None",
     "customExplanation": "RAYMAN ORIGINS ÉDITION COLLECTOR"
   },
