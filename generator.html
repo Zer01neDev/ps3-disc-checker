@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>JSON Entry Generator - PS3 Disc Checker</title>
+    <link rel="stylesheet" href="style.css" />
+    <style>
+      .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1rem; margin: 1.5rem 0; }
+      label { display: flex; flex-direction: column; gap: 0.4rem; font-size: 0.9rem; color: #cbd5e1; }
+      input { text-transform: none; }
+      #gameId { text-transform: uppercase; }
+      button { padding: 0.75rem 1.25rem; border: none; border-radius: 8px; background: #2563eb; color: #fff; font-weight: 600; cursor: pointer; }
+      button.copy { background: #16a34a; margin-left: 0.5rem; }
+      pre { background: #020617; padding: 1rem; border-radius: 8px; border: 1px solid #334155; overflow-x: auto; color: #38bdf8; }
+    </style>
+  </head>
+  <body>
+    <main class="container">
+      <h1>JSON Entry Generator</h1>
+      <p>Fill out the fields below to generate a valid JSON block for <code>games.json</code>.</p>
+
+      <div class="form-grid">
+        <label>Game ID <input id="gameId" placeholder="BLES00000" /></label>
+        <label>Title <input id="title" placeholder="Game Title" /></label>
+        <label>Disc Launch
+          <select id="discLaunch">
+            <option value="OK">OK</option>
+            <option value="ERROR">ERROR</option>
+          </select>
+        </label>
+        <label>Without Update <input id="withoutUpdate" value="OK (v1.00)" /></label>
+        <label>With Update <input id="withUpdate" value="OK (v1.01)" /></label>
+        <label>Install State
+          <select id="installedStatus">
+            <option value="Disc only (No HDD install)">Disc only (No HDD install)</option>
+            <option value="Disc + Game Data installed">Disc + Game Data installed</option>
+            <option value="Disc + Digital version installed">Disc + Digital version installed</option>
+            <option value="No data installed">No data installed</option>
+          </select>
+        </label>
+        <label>Console Connected
+          <select id="consoleConnected">
+            <option value="Yes (Internet)">Yes (Internet)</option>
+            <option value="No (Offline)">No (Offline)</option>
+          </select>
+        </label>
+        <label>Console Online
+          <select id="consoleOnline">
+            <option value="PSN Signed In">PSN Signed In</option>
+            <option value="PSN Signed Out">PSN Signed Out</option>
+          </select>
+        </label>
+        <label>Error Code
+          <select id="errorCode">
+            <option value="None">None</option>
+            <option value="80010017">80010017</option>
+            <option value="80010006">80010006</option>
+            <option value="8001002B">8001002B</option>
+            <option value="80010514">80010514</option>
+          </select>
+        </label>
+        <label>Custom Explanation <input id="customExplanation" placeholder="Specific behavior note..." /></label>
+      </div>
+
+      <button onclick="generate()">Generate JSON</button>
+      <button class="copy" onclick="copyJson()">Copy Block</button>
+
+      <pre id="output">{}</pre>
+    </main>
+
+    <script>
+      function generate() {
+        const obj = {
+          gameId: document.getElementById('gameId').value.trim().toUpperCase() || 'XXXX00000',
+          title: document.getElementById('title').value.trim() || 'Untitled',
+          discLaunch: document.getElementById('discLaunch').value,
+          withoutUpdate: document.getElementById('withoutUpdate').value.trim(),
+          withUpdate: document.getElementById('withUpdate').value.trim(),
+          installedStatus: document.getElementById('installedStatus').value,
+          consoleConnected: document.getElementById('consoleConnected').value,
+          consoleOnline: document.getElementById('consoleOnline').value,
+          errorCode: document.getElementById('errorCode').value,
+          customExplanation: document.getElementById('customExplanation').value.trim()
+        };
+        document.getElementById('output').textContent = JSON.stringify(obj, null, 2) + ',';
+      }
+      function copyJson() {
+        navigator.clipboard.writeText(document.getElementById('output').textContent);
+      }
+      generate();
+    </script>
+  </body>
+</html>
