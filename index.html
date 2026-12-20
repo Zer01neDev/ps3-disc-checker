@@ -8,48 +8,77 @@
   </head>
   <body>
     <main class="container">
-      <h1>PS3 Disc Launch Checker</h1>
-      <p>Enter a <strong>Game ID</strong> (e.g., BLES01807), title, or error code to validate disc launch status.</p>
+      <header class="header">
+        <div>
+          <span class="eyebrow">PS3 Compatibility & Diagnostics</span>
+          <h1>PS3 Disc Launch Checker</h1>
+          <p>Validate disc boot behavior by <strong>Game ID</strong>, update state, network condition, and error code.</p>
+        </div>
+        <a class="nav-btn" href="./generator.html">+ JSON Generator</a>
+      </header>
 
-      <div class="search-box">
-        <input
-          id="searchInput"
-          type="text"
-          placeholder="Search Game ID, title, or error code..."
-          autocomplete="off"
-        />
-        <select id="statusFilter">
-          <option value="ALL">All launch statuses</option>
-          <option value="OK">Launch OK</option>
-          <option value="ERROR">Launch ERROR</option>
-        </select>
-        <select id="networkFilter">
-          <option value="ALL">All network states</option>
-          <option value="CONNECTED">Console Connected</option>
-          <option value="OFFLINE">Offline</option>
-          <option value="ONLINE">Console Online (PSN)</option>
-        </select>
-      </div>
+      <section class="stats-grid" aria-label="Database summary">
+        <div class="stat-card">
+          <span class="stat-label">Total Tested</span>
+          <strong id="statTotal" class="stat-value">0</strong>
+        </div>
+        <div class="stat-card stat-ok">
+          <span class="stat-label">Launch OK</span>
+          <strong id="statOk" class="stat-value">0</strong>
+        </div>
+        <div class="stat-card stat-err">
+          <span class="stat-label">Launch ERROR</span>
+          <strong id="statErr" class="stat-value">0</strong>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">Showing</span>
+          <strong id="statShown" class="stat-value">0</strong>
+        </div>
+      </section>
 
-      <div class="table-wrapper">
-        <table>
-          <thead>
-            <tr>
-              <th>Game ID</th>
-              <th>Title</th>
-              <th>Disc Launch</th>
-              <th>Without Update</th>
-              <th>With Update</th>
-              <th>Install State (Disc / Digital)</th>
-              <th>Console Connected</th>
-              <th>Console Online</th>
-              <th>Error Code</th>
-              <th>Explanation</th>
-            </tr>
-          </thead>
-          <tbody id="tableBody"></tbody>
-        </table>
-      </div>
+      <section class="toolbar-card">
+        <div class="search-box">
+          <input
+            id="searchInput"
+            type="text"
+            placeholder="Search Game ID (e.g. BLES01807), title, or error code..."
+            autocomplete="off"
+          />
+          <select id="statusFilter" aria-label="Filter by launch status">
+            <option value="ALL">All launch statuses</option>
+            <option value="OK">Launch OK</option>
+            <option value="ERROR">Launch ERROR</option>
+          </select>
+          <select id="networkFilter" aria-label="Filter by network state">
+            <option value="ALL">All network states</option>
+            <option value="CONNECTED">Console Connected</option>
+            <option value="OFFLINE">Offline</option>
+            <option value="ONLINE">Console Online (PSN)</option>
+          </select>
+          <button id="resetFiltersBtn" class="btn-reset" type="button">Reset</button>
+        </div>
+      </section>
+
+      <section class="table-card">
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>Game ID</th>
+                <th>Title</th>
+                <th>Disc Launch</th>
+                <th>Without Update</th>
+                <th>With Update</th>
+                <th>Install State</th>
+                <th>Network & PSN</th>
+                <th>Error Code</th>
+                <th>Explanation</th>
+              </tr>
+            </thead>
+            <tbody id="tableBody"></tbody>
+          </table>
+        </div>
+      </section>
     </main>
     <script src="app.js"></script>
   </body>
