@@ -278,3 +278,48 @@ tbody tr:last-child td {
   padding: 2.5rem 1rem;
   color: #94a3b8;
 }
+
+.header-actions {
+  display: flex;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+.nav-primary {
+  background: #2563eb;
+  border-color: #2563eb;
+  color: #fff;
+}
+.nav-primary:hover {
+  background: #1d4ed8;
+  border-color: #1d4ed8;
+}
+.stat-local .stat-value {
+  color: #38bdf8;
+}
+.local-tag {
+  display: inline-block;
+  margin-left: 0.4rem;
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  padding: 0.12rem 0.42rem;
+  border-radius: 4px;
+  background: rgba(56, 189, 248, 0.15);
+  color: #38bdf8;
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  vertical-align: middle;
+}
+.btn-del {
+  background: transparent;
+  border: 1px solid #334155;
+  color: #94a3b8;
+  border-radius: 6px;
+  padding: 0.25rem 0.55rem;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+.btn-del:hover {
+  background: #991b1b;
+  border-color: #ef4444;
+  color: #fff;
+}
