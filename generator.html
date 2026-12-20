@@ -4,76 +4,251 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>JSON Entry Generator - PS3 Disc Checker</title>
-    <link rel="stylesheet" href="style.css" />
     <style>
-      .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1rem; margin: 1.5rem 0; }
-      label { display: flex; flex-direction: column; gap: 0.4rem; font-size: 0.9rem; color: #cbd5e1; }
-      input { text-transform: none; }
-      #gameId, #errorCode { text-transform: uppercase; }
-      button { padding: 0.75rem 1.25rem; border: none; border-radius: 8px; background: #2563eb; color: #fff; font-weight: 600; cursor: pointer; }
-      button.copy { background: #16a34a; margin-left: 0.5rem; }
-      pre { background: #020617; padding: 1rem; border-radius: 8px; border: 1px solid #334155; overflow-x: auto; color: #38bdf8; }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        font-family: system-ui, -apple-system, sans-serif;
+        margin: 0;
+        padding: 2rem 1rem;
+        background: #0b1120;
+        color: #f8fafc;
+      }
+      .container {
+        max-width: 1000px;
+        margin: 0 auto;
+      }
+      .header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 1rem;
+        margin-bottom: 1.5rem;
+      }
+      .header h1 {
+        margin: 0 0 0.25rem 0;
+        font-size: 1.6rem;
+      }
+      .header p {
+        margin: 0;
+        color: #94a3b8;
+        font-size: 0.95rem;
+      }
+      .back-link {
+        color: #60a5fa;
+        text-decoration: none;
+        font-size: 0.9rem;
+        padding: 0.5rem 0.9rem;
+        border: 1px solid #1e293b;
+        border-radius: 8px;
+        background: #0f172a;
+      }
+      .back-link:hover {
+        border-color: #3b82f6;
+      }
+      .card {
+        background: #111827;
+        border: 1px solid #1f2937;
+        border-radius: 12px;
+        padding: 1.5rem;
+        margin-bottom: 1.5rem;
+      }
+      .section-title {
+        font-size: 0.8rem;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: #60a5fa;
+        margin: 0 0 1rem 0;
+        font-weight: 700;
+      }
+      .form-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: 1rem;
+      }
+      .full-width {
+        grid-column: 1 / -1;
+      }
+      label {
+        display: flex;
+        flex-direction: column;
+        gap: 0.4rem;
+        font-size: 0.85rem;
+        color: #cbd5e1;
+        font-weight: 500;
+      }
+      input,
+      select {
+        width: 100%;
+        padding: 0.65rem 0.85rem;
+        border-radius: 8px;
+        border: 1px solid #334155;
+        background: #1e293b;
+        color: #f8fafc;
+        font-size: 0.95rem;
+        transition: border-color 0.15s, box-shadow 0.15s;
+      }
+      input:focus,
+      select:focus {
+        outline: none;
+        border-color: #3b82f6;
+        box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
+      }
+      #gameId,
+      #errorCode {
+        text-transform: uppercase;
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      }
+      .actions {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 0.75rem;
+        margin-bottom: 0.75rem;
+      }
+      .btn-group {
+        display: flex;
+        gap: 0.5rem;
+      }
+      button {
+        padding: 0.65rem 1.1rem;
+        border: none;
+        border-radius: 8px;
+        font-weight: 600;
+        font-size: 0.9rem;
+        cursor: pointer;
+        transition: opacity 0.15s, transform 0.05s;
+      }
+      button:active {
+        transform: scale(0.98);
+      }
+      .btn-copy {
+        background: #16a34a;
+        color: #fff;
+      }
+      .btn-reset {
+        background: #334155;
+        color: #e2e8f0;
+      }
+      pre {
+        margin: 0;
+        background: #020617;
+        padding: 1.25rem;
+        border-radius: 10px;
+        border: 1px solid #1e293b;
+        overflow-x: auto;
+        color: #38bdf8;
+        font-size: 0.9rem;
+        line-height: 1.5;
+      }
     </style>
   </head>
   <body>
     <main class="container">
-      <h1>JSON Entry Generator</h1>
-      <p>Fill out the fields below to generate a valid JSON block for <code>games.json</code>.</p>
-
-      <div class="form-grid">
-        <label>Game ID <input id="gameId" placeholder="BLES00000" /></label>
-        <label>Title <input id="title" placeholder="Game Title" /></label>
-        <label>Disc Launch
-          <select id="discLaunch">
-            <option value="OK">OK</option>
-            <option value="ERROR">ERROR</option>
-          </select>
-        </label>
-        <label>Without Update <input id="withoutUpdate" value="OK (v1.00)" /></label>
-        <label>With Update <input id="withUpdate" value="OK (v1.01)" /></label>
-        <label>Install State
-          <select id="installedStatus">
-            <option value="Disc only (No HDD install)">Disc only (No HDD install)</option>
-            <option value="Disc + Game Data installed">Disc + Game Data installed</option>
-            <option value="Disc + Digital version installed">Disc + Digital version installed</option>
-            <option value="No data installed">No data installed</option>
-          </select>
-        </label>
-        <label>Console Connected
-          <select id="consoleConnected">
-            <option value="Yes (Internet)">Yes (Internet)</option>
-            <option value="No (Offline)">No (Offline)</option>
-          </select>
-        </label>
-        <label>Console Online
-          <select id="consoleOnline">
-            <option value="PSN Signed In">PSN Signed In</option>
-            <option value="PSN Signed Out">PSN Signed Out</option>
-          </select>
-        </label>
-        <label>Error Code (select or type)
-          <input id="errorCode" list="errorCodesList" value="None" placeholder="e.g. 80010017 or None" />
-          <datalist id="errorCodesList">
-            <option value="None"></option>
-            <option value="80010017"></option>
-            <option value="80010006"></option>
-            <option value="8001002B"></option>
-            <option value="80010514"></option>
-          </datalist>
-        </label>
-        <label>Custom Explanation <input id="customExplanation" placeholder="Specific behavior note..." /></label>
+      <div class="header">
+        <div>
+          <h1>JSON Entry Generator</h1>
+          <p>Live preview for <code>games.json</code> — updates automatically as you type.</p>
+        </div>
+        <a class="back-link" href="./index.html">← Back to Checker</a>
       </div>
 
-      <button onclick="generate()">Generate JSON</button>
-      <button class="copy" onclick="copyJson()">Copy Block</button>
+      <div class="card">
+        <div class="section-title">1. Game & Boot Status</div>
+        <div class="form-grid">
+          <label>Game ID
+            <input id="gameId" placeholder="e.g. BLES01807" />
+          </label>
+          <label>Title
+            <input id="title" placeholder="e.g. Grand Theft Auto V" />
+          </label>
+          <label>Disc Launch
+            <select id="discLaunch">
+              <option value="OK">OK</option>
+              <option value="ERROR">ERROR</option>
+            </select>
+          </label>
+          <label>Without Update
+            <input id="withoutUpdate" value="OK (v1.00)" />
+          </label>
+          <label>With Update
+            <input id="withUpdate" value="OK (v1.01)" />
+          </label>
+          <label>Install State
+            <select id="installedStatus">
+              <option value="Disc only (No HDD install)">Disc only (No HDD install)</option>
+              <option value="Disc + Game Data installed">Disc + Game Data installed</option>
+              <option value="Disc + Digital version installed">Disc + Digital version installed</option>
+              <option value="No data installed">No data installed</option>
+            </select>
+          </label>
+        </div>
+      </div>
 
-      <pre id="output">{}</pre>
+      <div class="card">
+        <div class="section-title">2. Network & Error Diagnostics</div>
+        <div class="form-grid">
+          <label>Console Connected
+            <select id="consoleConnected">
+              <option value="Yes (Internet)">Yes (Internet)</option>
+              <option value="No (Offline)">No (Offline)</option>
+            </select>
+          </label>
+          <label>Console Online
+            <select id="consoleOnline">
+              <option value="PSN Signed In">PSN Signed In</option>
+              <option value="PSN Signed Out">PSN Signed Out</option>
+            </select>
+          </label>
+          <label>Error Code (select or type)
+            <input id="errorCode" list="errorCodesList" value="None" placeholder="e.g. 80010017 or None" />
+            <datalist id="errorCodesList">
+              <option value="None"></option>
+              <option value="80010017"></option>
+              <option value="80010006"></option>
+              <option value="8001002B"></option>
+              <option value="80010514"></option>
+            </datalist>
+          </label>
+          <label class="full-width">Custom Explanation
+            <input id="customExplanation" placeholder="Specific behavior note (optional)..." />
+          </label>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="actions">
+          <div class="section-title" style="margin: 0;">3. Generated JSON Block</div>
+          <div class="btn-group">
+            <button class="btn-reset" type="button" onclick="resetForm()">Reset</button>
+            <button id="copyBtn" class="btn-copy" type="button" onclick="copyJson()">Copy Block</button>
+          </div>
+        </div>
+        <pre id="output">{}</pre>
+      </div>
     </main>
 
     <script>
+      const fields = [
+        'gameId',
+        'title',
+        'discLaunch',
+        'withoutUpdate',
+        'withUpdate',
+        'installedStatus',
+        'consoleConnected',
+        'consoleOnline',
+        'errorCode',
+        'customExplanation'
+      ];
+
       function generate() {
         const rawError = document.getElementById('errorCode').value.trim();
-        const errorCode = rawError.toLowerCase() === 'none' || rawError === '' ? 'None' : rawError.toUpperCase();
+        const errorCode =
+          rawError.toLowerCase() === 'none' || rawError === '' ? 'None' : rawError.toUpperCase();
 
         const obj = {
           gameId: document.getElementById('gameId').value.trim().toUpperCase() || 'XXXX00000',
@@ -87,11 +262,40 @@
           errorCode: errorCode,
           customExplanation: document.getElementById('customExplanation').value.trim()
         };
+
         document.getElementById('output').textContent = JSON.stringify(obj, null, 2) + ',';
       }
+
       function copyJson() {
-        navigator.clipboard.writeText(document.getElementById('output').textContent);
+        const text = document.getElementById('output').textContent;
+        navigator.clipboard.writeText(text);
+        const btn = document.getElementById('copyBtn');
+        btn.textContent = 'Copied!';
+        setTimeout(() => {
+          btn.textContent = 'Copy Block';
+        }, 1800);
       }
+
+      function resetForm() {
+        document.getElementById('gameId').value = '';
+        document.getElementById('title').value = '';
+        document.getElementById('discLaunch').value = 'OK';
+        document.getElementById('withoutUpdate').value = 'OK (v1.00)';
+        document.getElementById('withUpdate').value = 'OK (v1.01)';
+        document.getElementById('installedStatus').value = 'Disc only (No HDD install)';
+        document.getElementById('consoleConnected').value = 'Yes (Internet)';
+        document.getElementById('consoleOnline').value = 'PSN Signed In';
+        document.getElementById('errorCode').value = 'None';
+        document.getElementById('customExplanation').value = '';
+        generate();
+      }
+
+      fields.forEach((id) => {
+        const el = document.getElementById(id);
+        el.addEventListener('input', generate);
+        el.addEventListener('change', generate);
+      });
+
       generate();
     </script>
   </body>
