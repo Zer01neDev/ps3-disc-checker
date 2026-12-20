@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>PS3 Disc Launch Checker</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <main class="container">
+      <h1>PS3 Disc Launch Checker</h1>
+      <p>Enter a <strong>Game ID</strong> (e.g., BLES01807), title, or error code to validate disc launch status.</p>
+
+      <div class="search-box">
+        <input
+          id="searchInput"
+          type="text"
+          placeholder="Search Game ID, title, or error code..."
+          autocomplete="off"
+        />
+        <select id="statusFilter">
+          <option value="ALL">All launch statuses</option>
+          <option value="OK">Launch OK</option>
+          <option value="ERROR">Launch ERROR</option>
+        </select>
+        <select id="networkFilter">
+          <option value="ALL">All network states</option>
+          <option value="CONNECTED">Console Connected</option>
+          <option value="OFFLINE">Offline</option>
+          <option value="ONLINE">Console Online (PSN)</option>
+        </select>
+      </div>
+
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>Game ID</th>
+              <th>Title</th>
+              <th>Disc Launch</th>
+              <th>Without Update</th>
+              <th>With Update</th>
+              <th>Install State (Disc / Digital)</th>
+              <th>Console Connected</th>
+              <th>Console Online</th>
+              <th>Error Code</th>
+              <th>Explanation</th>
+            </tr>
+          </thead>
+          <tbody id="tableBody"></tbody>
+        </table>
+      </div>
+    </main>
+    <script src="app.js"></script>
+  </body>
+</html>
