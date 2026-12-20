@@ -38,8 +38,8 @@
         <div id="toast" class="toast"></div>
 
         <div class="form-grid">
-          <label>Game ID *
-            <input id="genGameId" placeholder="e.g. BLES01807" />
+          <label>Game ID * (9 chars)
+            <input id="genGameId" maxlength="9" placeholder="e.g. BLES01807" />
           </label>
           <label>Title *
             <input id="genTitle" placeholder="e.g. Grand Theft Auto V" />
@@ -51,10 +51,16 @@
             </select>
           </label>
           <label>Without Update
-            <input id="genWithoutUpdate" value="OK (v1.00)" />
+            <select id="genWithoutUpdate">
+              <option value="Launch YES">Launch YES</option>
+              <option value="Launch NO">Launch NO</option>
+            </select>
           </label>
           <label>With Update
-            <input id="genWithUpdate" value="OK (v1.01)" />
+            <select id="genWithUpdate">
+              <option value="Launch YES">Launch YES</option>
+              <option value="Launch NO">Launch NO</option>
+            </select>
           </label>
           <label>Install State
             <select id="genInstalledStatus">
@@ -128,6 +134,7 @@
           <input
             id="searchInput"
             type="text"
+            maxlength="40"
             placeholder="Search Game ID (e.g. BLES01807), title, or error code..."
             autocomplete="off"
           />
