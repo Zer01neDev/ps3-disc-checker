@@ -1,37 +1,61 @@
+const STORAGE_KEY = 'ps3_disc_checker_local_db';
+
 const searchInput = document.getElementById('searchInput');
 const statusFilter = document.getElementById('statusFilter');
 const networkFilter = document.getElementById('networkFilter');
+const sourceFilter = document.getElementById('sourceFilter');
 const resetFiltersBtn = document.getElementById('resetFiltersBtn');
+const exportBtn = document.getElementById('exportBtn');
+const importInput = document.getElementById('importInput');
 const tableBody = document.getElementById('tableBody');
 
 const statTotal = document.getElementById('statTotal');
 const statOk = document.getElementById('statOk');
 const statErr = document.getElementById('statErr');
-const statShown = document.getElementById('statShown');
+const statLocal = document.getElementById('statLocal');
 
-let gamesData = [];
+let remoteGames = [];
 let errorsDict = {};
+
+function getLocalGames() {
+  try {
+    return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+  } catch {
+    return [];
+  }
+}
+
+function getAllGames() {
+  const local = getLocalGames().map((g) => ({ ...g, _isLocal: true }));
+  const remote = remoteGames.map((g) => ({ ...g, _isLocal: false }));
+  return [...local, ...remote];
+}
 
 async function init() {
   const [gamesRes, errorsRes] = await Promise.all([
     fetch('./games.json'),
     fetch('./errors.json'),
   ]);
-  gamesData = await gamesRes.json();
+  remoteGames = await gamesRes.json();
   errorsDict = await errorsRes.json();
 
-  updateGlobalStats();
-  renderTable(gamesData);
+  refreshUI();
 }
 
-function updateGlobalStats() {
-  const total = gamesData.length;
-  const okCount = gamesData.filter((g) => g.discLaunch.toUpperCase() === 'OK').length;
-  const errCount = gamesData.filter((g) => g.discLaunch.toUpperCase() !== 'OK').length;
+function refreshUI() {
+  const all = getAllGames();
+  statTotal.textContent = all.length;
+  statOk.textContent = all.filter((g) => g.discLaunch.toUpperCase() === 'OK').length;
+  statErr.textContent = all.filter((g) => g.discLaunch.toUpperCase() !== 'OK').length;
+  statLocal.textContent = getLocalGames().length;
 
-  statTotal.textContent = total;
-  statOk.textContent = okCount;
-  statErr.textContent = errCount;
+  filterGames();
+}
+
+function deleteLocalEntry(localId) {
+  const updated = getLocalGames().filter((g) => g._localId !== localId);
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
+  refreshUI();
 }
 
 function buildExplanationHTML(game) {
@@ -55,10 +79,9 @@ function buildExplanationHTML(game) {
 
 function renderTable(list) {
   tableBody.innerHTML = '';
-  statShown.textContent = list.length;
 
   if (list.length === 0) {
-    tableBody.innerHTML = `<tr><td colspan="9" class="empty-state">No matching Game ID, title, or error code found.</td></tr>`;
+    tableBody.innerHTML = `<tr><td colspan="10" class="empty-state">No matching Game ID, title, or error code found.</td></tr>`;
     return;
   }
 
@@ -71,10 +94,15 @@ function renderTable(list) {
       ? `<span class="error-none">None</span>`
       : `<code class="error-pill">${game.errorCode}</code>`;
 
+    const localTag = game._isLocal ? `<span class="local-tag">Local</span>` : '';
+    const deleteAction = game._isLocal
+      ? `<button class="btn-del" title="Remove from Local DB" onclick="deleteLocalEntry(${game._localId})">×</button>`
+      : '';
+
     const tr = document.createElement('tr');
     tr.innerHTML = `
       <td><span class="game-id">${game.gameId}</span></td>
-      <td class="game-title">${game.title}</td>
+      <td class="game-title">${game.title}${localTag}</td>
       <td><span class="badge ${badgeClass}">${game.discLaunch}</span></td>
       <td>${game.withoutUpdate}</td>
       <td>${game.withUpdate}</td>
@@ -87,6 +115,7 @@ function renderTable(list) {
       </td>
       <td>${errorHTML}</td>
       <td class="explanation-cell">${buildExplanationHTML(game)}</td>
+      <td>${deleteAction}</td>
     `;
     tableBody.appendChild(tr);
   });
@@ -96,8 +125,9 @@ function filterGames() {
   const query = searchInput.value.trim().toUpperCase();
   const status = statusFilter.value;
   const network = networkFilter.value;
+  const source = sourceFilter.value;
 
-  const filtered = gamesData.filter((game) => {
+  const filtered = getAllGames().filter((game) => {
     const matchesText =
       game.gameId.toUpperCase().includes(query) ||
       game.title.toUpperCase().includes(query) ||
@@ -117,21 +147,60 @@ function filterGames() {
       matchesNetwork = onlineText.includes('SIGNED IN') || onlineText.startsWith('YES');
     }
 
-    return matchesText && matchesStatus && matchesNetwork;
+    let matchesSource = true;
+    if (source === 'LOCAL') matchesSource = game._isLocal;
+    if (source === 'REMOTE') matchesSource = !game._isLocal;
+
+    return matchesText && matchesStatus && matchesNetwork && matchesSource;
   });
 
   renderTable(filtered);
 }
 
+exportBtn.addEventListener('click', () => {
+  const cleanData = getAllGames().map(({ _isLocal, _localId, ...rest }) => rest);
+  const blob = new Blob([JSON.stringify(cleanData, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'games.json';
+  a.click();
+  URL.revokeObjectURL(url);
+});
+
+importInput.addEventListener('change', (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = (evt) => {
+    try {
+      const imported = JSON.parse(evt.target.result);
+      if (!Array.isArray(imported)) throw new Error('Invalid JSON array');
+      const existing = getLocalGames();
+      const stamped = imported.map((item, idx) => ({
+        ...item,
+        _localId: Date.now() + idx,
+      }));
+      localStorage.setItem(STORAGE_KEY, JSON.stringify([...stamped, ...existing]));
+      refreshUI();
+    } catch {
+      alert('Invalid JSON file.');
+    }
+  };
+  reader.readAsText(file);
+});
+
 resetFiltersBtn.addEventListener('click', () => {
   searchInput.value = '';
   statusFilter.value = 'ALL';
   networkFilter.value = 'ALL';
-  renderTable(gamesData);
+  sourceFilter.value = 'ALL';
+  filterGames();
 });
 
 searchInput.addEventListener('input', filterGames);
 statusFilter.addEventListener('change', filterGames);
 networkFilter.addEventListener('change', filterGames);
+sourceFilter.addEventListener('change', filterGames);
 
 init();
