@@ -1,0 +1,84 @@
+body {
+  font-family: system-ui, sans-serif;
+  margin: 0;
+  padding: 2rem 1rem;
+  background: #0f172a;
+  color: #f8fafc;
+}
+.container {
+  max-width: 1320px;
+  margin: 0 auto;
+}
+.search-box {
+  display: flex;
+  gap: 0.75rem;
+  margin: 1.5rem 0;
+  flex-wrap: wrap;
+}
+input,
+select {
+  padding: 0.75rem 1rem;
+  border-radius: 8px;
+  border: 1px solid #334155;
+  background: #1e293b;
+  color: #fff;
+  font-size: 1rem;
+}
+input {
+  flex: 1;
+  min-width: 240px;
+  text-transform: uppercase;
+}
+.table-wrapper {
+  overflow-x: auto;
+  border-radius: 8px;
+  border: 1px solid #334155;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  background: #1e293b;
+  font-size: 0.9rem;
+}
+th,
+td {
+  padding: 0.85rem;
+  text-align: left;
+  border-bottom: 1px solid #334155;
+  vertical-align: top;
+}
+th {
+  background: #0f172a;
+  color: #94a3b8;
+  font-weight: 600;
+}
+.badge-ok {
+  background: #166534;
+  color: #bbf7d0;
+  padding: 0.25rem 0.6rem;
+  border-radius: 999px;
+  font-weight: 600;
+}
+.badge-err {
+  background: #991b1b;
+  color: #fecaca;
+  padding: 0.25rem 0.6rem;
+  border-radius: 999px;
+  font-weight: 600;
+}
+.explanation-summary {
+  font-weight: 600;
+  margin-bottom: 0.35rem;
+  color: #e2e8f0;
+}
+.causes-list {
+  margin: 0.25rem 0 0.4rem 1.1rem;
+  padding: 0;
+  color: #cbd5e1;
+  font-size: 0.85rem;
+}
+.custom-note {
+  font-style: italic;
+  color: #94a3b8;
+  font-size: 0.85rem;
+}
