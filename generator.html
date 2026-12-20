@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>JSON Entry Generator - PS3 Disc Checker</title>
+    <title>Add Game to Local DB - PS3 Disc Checker</title>
     <style>
       * {
         box-sizing: border-box;
@@ -40,13 +40,14 @@
         color: #60a5fa;
         text-decoration: none;
         font-size: 0.9rem;
-        padding: 0.5rem 0.9rem;
-        border: 1px solid #1e293b;
+        padding: 0.6rem 1rem;
+        border: 1px solid #334155;
         border-radius: 8px;
-        background: #0f172a;
+        background: #1e293b;
+        font-weight: 600;
       }
       .back-link:hover {
-        border-color: #3b82f6;
+        border-color: #60a5fa;
       }
       .card {
         background: #111827;
@@ -88,7 +89,6 @@
         background: #1e293b;
         color: #f8fafc;
         font-size: 0.95rem;
-        transition: border-color 0.15s, box-shadow 0.15s;
       }
       input:focus,
       select:focus {
@@ -112,18 +112,22 @@
       .btn-group {
         display: flex;
         gap: 0.5rem;
+        flex-wrap: wrap;
       }
       button {
-        padding: 0.65rem 1.1rem;
+        padding: 0.7rem 1.15rem;
         border: none;
         border-radius: 8px;
         font-weight: 600;
         font-size: 0.9rem;
         cursor: pointer;
-        transition: opacity 0.15s, transform 0.05s;
       }
-      button:active {
-        transform: scale(0.98);
+      .btn-save {
+        background: #2563eb;
+        color: #fff;
+      }
+      .btn-save:hover {
+        background: #1d4ed8;
       }
       .btn-copy {
         background: #16a34a;
@@ -133,16 +137,26 @@
         background: #334155;
         color: #e2e8f0;
       }
+      .toast {
+        display: none;
+        background: rgba(22, 101, 52, 0.35);
+        border: 1px solid #22c55e;
+        color: #86efac;
+        padding: 0.85rem 1rem;
+        border-radius: 8px;
+        margin-bottom: 1rem;
+        font-size: 0.9rem;
+        font-weight: 500;
+      }
       pre {
         margin: 0;
         background: #020617;
-        padding: 1.25rem;
+        padding: 1.1rem;
         border-radius: 10px;
         border: 1px solid #1e293b;
         overflow-x: auto;
         color: #38bdf8;
-        font-size: 0.9rem;
-        line-height: 1.5;
+        font-size: 0.88rem;
       }
     </style>
   </head>
@@ -150,20 +164,22 @@
     <main class="container">
       <div class="header">
         <div>
-          <h1>JSON Entry Generator</h1>
-          <p>Live preview for <code>games.json</code> — updates automatically as you type.</p>
+          <h1>Add Game to Local Database</h1>
+          <p>Entries are saved immediately in your browser's local database and appear in the main table.</p>
         </div>
-        <a class="back-link" href="./index.html">← Back to Checker</a>
+        <a class="back-link" href="./index.html">← View Database</a>
       </div>
+
+      <div id="toast" class="toast">Saved to Local Database! Redirecting or ready for next entry.</div>
 
       <div class="card">
         <div class="section-title">1. Game & Boot Status</div>
         <div class="form-grid">
-          <label>Game ID
-            <input id="gameId" placeholder="e.g. BLES01807" />
+          <label>Game ID *
+            <input id="gameId" placeholder="e.g. BLES01807" required />
           </label>
-          <label>Title
-            <input id="title" placeholder="e.g. Grand Theft Auto V" />
+          <label>Title *
+            <input id="title" placeholder="e.g. Grand Theft Auto V" required />
           </label>
           <label>Disc Launch
             <select id="discLaunch">
@@ -221,10 +237,11 @@
 
       <div class="card">
         <div class="actions">
-          <div class="section-title" style="margin: 0;">3. Generated JSON Block</div>
+          <div class="section-title" style="margin: 0;">3. Save or Preview</div>
           <div class="btn-group">
-            <button class="btn-reset" type="button" onclick="resetForm()">Reset</button>
-            <button id="copyBtn" class="btn-copy" type="button" onclick="copyJson()">Copy Block</button>
+            <button class="btn-reset" type="button" onclick="resetForm()">Clear</button>
+            <button id="copyBtn" class="btn-copy" type="button" onclick="copyJson()">Copy JSON</button>
+            <button class="btn-save" type="button" onclick="saveToLocalDb()">+ Save to Local Database</button>
           </div>
         </div>
         <pre id="output">{}</pre>
@@ -232,6 +249,7 @@
     </main>
 
     <script>
+      const STORAGE_KEY = 'ps3_disc_checker_local_db';
       const fields = [
         'gameId',
         'title',
@@ -245,14 +263,14 @@
         'customExplanation'
       ];
 
-      function generate() {
+      function buildEntry() {
         const rawError = document.getElementById('errorCode').value.trim();
         const errorCode =
           rawError.toLowerCase() === 'none' || rawError === '' ? 'None' : rawError.toUpperCase();
 
-        const obj = {
-          gameId: document.getElementById('gameId').value.trim().toUpperCase() || 'XXXX00000',
-          title: document.getElementById('title').value.trim() || 'Untitled',
+        return {
+          gameId: document.getElementById('gameId').value.trim().toUpperCase(),
+          title: document.getElementById('title').value.trim(),
           discLaunch: document.getElementById('discLaunch').value,
           withoutUpdate: document.getElementById('withoutUpdate').value.trim(),
           withUpdate: document.getElementById('withUpdate').value.trim(),
@@ -262,17 +280,46 @@
           errorCode: errorCode,
           customExplanation: document.getElementById('customExplanation').value.trim()
         };
+      }
 
-        document.getElementById('output').textContent = JSON.stringify(obj, null, 2) + ',';
+      function updatePreview() {
+        const entry = buildEntry();
+        const previewObj = {
+          ...entry,
+          gameId: entry.gameId || 'XXXX00000',
+          title: entry.title || 'Untitled'
+        };
+        document.getElementById('output').textContent = JSON.stringify(previewObj, null, 2);
+      }
+
+      function saveToLocalDb() {
+        const entry = buildEntry();
+        if (!entry.gameId || !entry.title) {
+          alert('Please enter at least a Game ID and a Title.');
+          return;
+        }
+
+        const existing = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+        entry._localId = Date.now();
+        existing.unshift(entry);
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(existing));
+
+        const toast = document.getElementById('toast');
+        toast.textContent = `Added "${entry.gameId} - ${entry.title}" to Local Database!`;
+        toast.style.display = 'block';
+        setTimeout(() => {
+          toast.style.display = 'none';
+        }, 3000);
+
+        resetForm();
       }
 
       function copyJson() {
-        const text = document.getElementById('output').textContent;
-        navigator.clipboard.writeText(text);
+        navigator.clipboard.writeText(document.getElementById('output').textContent);
         const btn = document.getElementById('copyBtn');
         btn.textContent = 'Copied!';
         setTimeout(() => {
-          btn.textContent = 'Copy Block';
+          btn.textContent = 'Copy JSON';
         }, 1800);
       }
 
@@ -287,16 +334,16 @@
         document.getElementById('consoleOnline').value = 'PSN Signed In';
         document.getElementById('errorCode').value = 'None';
         document.getElementById('customExplanation').value = '';
-        generate();
+        updatePreview();
       }
 
       fields.forEach((id) => {
         const el = document.getElementById(id);
-        el.addEventListener('input', generate);
-        el.addEventListener('change', generate);
+        el.addEventListener('input', updatePreview);
+        el.addEventListener('change', updatePreview);
       });
 
-      generate();
+      updatePreview();
     </script>
   </body>
 </html>
