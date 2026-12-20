@@ -1,0 +1,37 @@
+{
+  "None": {
+    "summary": "No launch error reported.",
+    "causes": []
+  },
+  "80010017": {
+    "summary": "Disc boot failure (unreadable or invalid EBOOT.BIN).",
+    "causes": [
+      "Corrupted or mismatched EBOOT.BIN",
+      "Scratched Blu-ray disc or failing laser",
+      "Conflict with corrupted Game Data"
+    ]
+  },
+  "80010006": {
+    "summary": "Missing file or access denied during startup.",
+    "causes": [
+      "Missing required file in PS3_GAME",
+      "Incomplete HDD installation",
+      "Conflict between disc and installed digital version"
+    ]
+  },
+  "8001002B": {
+    "summary": "Read error while streaming disc data.",
+    "causes": [
+      "Bad sector on the Blu-ray disc",
+      "Stale cache inside dev_hdd0/game"
+    ]
+  },
+  "80010514": {
+    "summary": "Blu-ray disc read failure at boot.",
+    "causes": [
+      "Dirty or damaged disc surface",
+      "Weak Blu-ray drive laser",
+      "Corrupted Game Data install on HDD"
+    ]
+  }
+}
