@@ -9,7 +9,7 @@
       .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1rem; margin: 1.5rem 0; }
       label { display: flex; flex-direction: column; gap: 0.4rem; font-size: 0.9rem; color: #cbd5e1; }
       input { text-transform: none; }
-      #gameId { text-transform: uppercase; }
+      #gameId, #errorCode { text-transform: uppercase; }
       button { padding: 0.75rem 1.25rem; border: none; border-radius: 8px; background: #2563eb; color: #fff; font-weight: 600; cursor: pointer; }
       button.copy { background: #16a34a; margin-left: 0.5rem; }
       pre { background: #020617; padding: 1rem; border-radius: 8px; border: 1px solid #334155; overflow-x: auto; color: #38bdf8; }
@@ -51,14 +51,15 @@
             <option value="PSN Signed Out">PSN Signed Out</option>
           </select>
         </label>
-        <label>Error Code
-          <select id="errorCode">
-            <option value="None">None</option>
-            <option value="80010017">80010017</option>
-            <option value="80010006">80010006</option>
-            <option value="8001002B">8001002B</option>
-            <option value="80010514">80010514</option>
-          </select>
+        <label>Error Code (select or type)
+          <input id="errorCode" list="errorCodesList" value="None" placeholder="e.g. 80010017 or None" />
+          <datalist id="errorCodesList">
+            <option value="None"></option>
+            <option value="80010017"></option>
+            <option value="80010006"></option>
+            <option value="8001002B"></option>
+            <option value="80010514"></option>
+          </datalist>
         </label>
         <label>Custom Explanation <input id="customExplanation" placeholder="Specific behavior note..." /></label>
       </div>
@@ -71,6 +72,9 @@
 
     <script>
       function generate() {
+        const rawError = document.getElementById('errorCode').value.trim();
+        const errorCode = rawError.toLowerCase() === 'none' || rawError === '' ? 'None' : rawError.toUpperCase();
+
         const obj = {
           gameId: document.getElementById('gameId').value.trim().toUpperCase() || 'XXXX00000',
           title: document.getElementById('title').value.trim() || 'Untitled',
@@ -80,7 +84,7 @@
           installedStatus: document.getElementById('installedStatus').value,
           consoleConnected: document.getElementById('consoleConnected').value,
           consoleOnline: document.getElementById('consoleOnline').value,
-          errorCode: document.getElementById('errorCode').value,
+          errorCode: errorCode,
           customExplanation: document.getElementById('customExplanation').value.trim()
         };
         document.getElementById('output').textContent = JSON.stringify(obj, null, 2) + ',';
