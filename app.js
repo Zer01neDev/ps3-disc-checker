@@ -315,8 +315,9 @@ genSubmitGithubBtn.addEventListener('click', () => {
   const issueBody = encodeURIComponent(
     `### Submitted Game Entry\n\n\`\`\`json\n${JSON.stringify(entry, null, 2)}\n\`\`\``
   );
-  const baseUrl = ['https://github.com', GITHUB_REPO, 'issues/new'].join('/');
-  window.open(`${baseUrl}?title=${issueTitle}&body=${issueBody}`, '_blank');
+  const host = window.location.protocol + '//' + 'github.com';
+  const targetUrl = `${host}/${GITHUB_REPO}/issues/new?title=${issueTitle}&body=${issueBody}`;
+  window.open(targetUrl, '_blank');
 });
 
 // Export / Import / Clear
