@@ -95,6 +95,9 @@
           <label class="full-width">Custom Explanation
             <input id="genCustomExplanation" placeholder="Specific behavior note (optional)..." />
           </label>
+          <label class="full-width">User Comment
+            <input id="genUserComment" placeholder="User comment (optional)..." />
+          </label>
         </div>
 
         <div class="gen-footer">
@@ -135,7 +138,7 @@
             id="searchInput"
             type="text"
             maxlength="40"
-            placeholder="Search Game ID (e.g. BLES01807), title, or error code..."
+            placeholder="Search Game ID (e.g. BLES01807), title, error code, or comment..."
             autocomplete="off"
           />
           <select id="statusFilter" aria-label="Filter by launch status">
@@ -173,6 +176,7 @@
                 <th>Network & PSN</th>
                 <th>Error Code</th>
                 <th>Explanation</th>
+                <th>User Comment</th>
                 <th></th>
               </tr>
             </thead>
