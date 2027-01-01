@@ -424,7 +424,7 @@ tbody tr:last-child td {
   color: #fff;
 }
 
-/* Explanation column */
+/* Explanation & User Comment columns */
 .explanation-cell {
   min-width: 240px;
   max-width: 360px;
@@ -447,6 +447,13 @@ tbody tr:last-child td {
   font-style: italic;
   color: #94a3b8;
   font-size: 0.84rem;
+}
+.note-col {
+  min-width: 170px;
+  max-width: 260px;
+  color: #cbd5e1;
+  font-size: 0.85rem;
+  white-space: pre-wrap;
 }
 .empty-state {
   text-align: center;
