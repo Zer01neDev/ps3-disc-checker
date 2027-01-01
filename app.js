@@ -41,6 +41,7 @@ const genFieldIds = [
   'genConsoleOnline',
   'genErrorCode',
   'genCustomExplanation',
+  'genUserKey',
 ];
 
 let remoteGames = [];
@@ -121,7 +122,7 @@ function renderTable(list) {
   tableBody.innerHTML = '';
 
   if (list.length === 0) {
-    tableBody.innerHTML = `<tr><td colspan="10" class="empty-state">No entries found. Click <strong>+ Add Entry</strong> to add the first game.</td></tr>`;
+    tableBody.innerHTML = `<tr><td colspan="11" class="empty-state">No entries found. Click <strong>+ Add Entry</strong> to add the first game.</td></tr>`;
     return;
   }
 
@@ -155,23 +156,26 @@ function renderTable(list) {
       </td>
       <td>${errorHTML}</td>
       <td class="explanation-cell">${buildExplanationHTML(game)}</td>
+      <td class="note-col">${game.UserKey || '—'}</td>
       <td>${deleteAction}</td>
     `;
     tableBody.appendChild(tr);
   });
 }
 
-function filterGames() {
-  const query = searchInput.value.trim().toUpperCase();
-  const status = statusFilter.value;
-  const network = networkFilter.value;
-  const source = sourceFilter.value;
+function filterGames()
+{
+    const query = searchInput.value.trim().toUpperCase();
+    const status = statusFilter.value;
+    const network = networkFilter.value;
+    const source = sourceFilter.value;
 
-  const filtered = getAllGames().filter((game) => {
+    const filtered = getAllGames().filter((game) => {
     const matchesText =
       game.gameId.toUpperCase().includes(query) ||
       game.title.toUpperCase().includes(query) ||
-      game.errorCode.toUpperCase().includes(query);
+      game.errorCode.toUpperCase().includes(query) ||
+      (game.UserKey || '').toUpperCase().includes(query);
 
     const matchesStatus = status === 'ALL' || game.discLaunch.toUpperCase() === status;
 
@@ -218,6 +222,7 @@ function buildEntry() {
     consoleOnline: document.getElementById('genConsoleOnline').value,
     errorCode: errorCode,
     customExplanation: document.getElementById('genCustomExplanation').value.trim(),
+    UserKey: document.getElementById('genUserKey').value.trim(),
   };
 }
 
@@ -257,6 +262,7 @@ function resetGenForm() {
   document.getElementById('genConsoleOnline').value = 'PSN Signed In';
   document.getElementById('genErrorCode').value = 'None';
   document.getElementById('genCustomExplanation').value = '';
+  document.getElementById('genUserKey').value = '';
   updateGenPreview();
 }
 
