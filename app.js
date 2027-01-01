@@ -6,13 +6,14 @@
 /*   By: Zer01neDev <github.com>                       +#+       +#+   +#+    */
 /*                                                    #+#       #+#   #+#     */
 /*   Created: 2026/12/31 18:22:00 by Zer01neDev      ########  ######         */
-/*   Updated: 2027/01/01 19:06:00 by Zer01neDev                               */
+/*   Updated: 2027/01/01 19:15:00 by Zer01neDev                               */
 /*                                                                            */
 /******************************************************************************/
 
 const g_storage_key = 'ps3_disc_checker_local_db';
 const g_github_repo = 'Zer01neDev/ps3-disc-checker';
 const g_game_id_regex = /^[A-Z]{4}[0-9]{5}$/;
+const g_hex_key_regex = /^[0-9A-Fa-f]{32}$/;
 
 const g_dom = {
 	search: document.getElementById('searchInput'),
@@ -143,6 +144,17 @@ function format_badge_internal(value)
 	return (`<span class="badge ${cls}">${safe}</span>`);
 }
 
+function format_note_internal(value)
+{
+	const clean = String(value ?? '').trim();
+
+	if (!g_hex_key_regex.test(clean))
+	{
+		return '—';
+	}
+	return (`<span class="badge badge-ok">${clean.toUpperCase()}</span>`);
+}
+
 function build_explanation_internal(game)
 {
 	const info = g_state.errors_dict[game.errorCode];
@@ -205,7 +217,7 @@ function build_row_internal(item)
 		</td>
 		<td>${err_html}</td>
 		<td class="explanation-cell">${build_explanation_internal(g)}</td>
-		<td class="note-col">${escape_html_internal(g.UserKey || '—')}</td>
+		<td class="note-col">${format_note_internal(g.UserKey)}</td>
 		<td>${del}</td>
 	`;
 	return tr;
