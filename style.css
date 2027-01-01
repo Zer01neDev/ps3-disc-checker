@@ -448,12 +448,9 @@ tbody tr:last-child td {
   color: #94a3b8;
   font-size: 0.84rem;
 }
-.note-col .badge {
-  white-space: pre-wrap;
-  border-radius: 12px;
-  line-height: 1.35;
+.note-col .badge-ok {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
 }
-
 .empty-state {
   text-align: center;
   padding: 2.5rem 1rem;
