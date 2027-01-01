@@ -9,7 +9,8 @@
     "consoleConnected": "No (Offline)",
     "consoleOnline": "PSN Signed Out",
     "errorCode": "None",
-    "customExplanation": ""
+    "customExplanation": "",
+    "UserKey": "00112233445566778899AABBCCDDEEFF"
   },
   {
     "gameId": "BLES01386",
@@ -21,7 +22,8 @@
     "consoleConnected": "No (Offline)",
     "consoleOnline": "PSN Signed Out",
     "errorCode": "None",
-    "customExplanation": "RAYMAN ORIGINS ÉDITION COLLECTOR"
+    "customExplanation": "RAYMAN ORIGINS ÉDITION COLLECTOR",
+    "UserKey": "00112233445566778899AABBCCDDEEFF"
   },
   {
     "gameId": "BLES01151",
@@ -33,7 +35,8 @@
     "consoleConnected": "No (Offline)",
     "consoleOnline": "PSN Signed Out",
     "errorCode": "None",
-    "customExplanation": ""
+    "customExplanation": "",
+    "UserKey": "00112233445566778899AABBCCDDEEFF"
   },
   {
     "gameId": "BCES01888",
@@ -45,7 +48,8 @@
     "consoleConnected": "No (Offline)",
     "consoleOnline": "PSN Signed Out",
     "errorCode": "None",
-    "customExplanation": "Version (EU3)"
+    "customExplanation": "Version (EU3)",
+    "UserKey": "00112233445566778899AABBCCDDEEFF"
   },
   {
     "gameId": "BCES00797",
@@ -57,7 +61,8 @@
     "consoleConnected": "No (Offline)",
     "consoleOnline": "PSN Signed Out",
     "errorCode": "None",
-    "customExplanation": ""
+    "customExplanation": "",
+    "UserKey": "00112233445566778899AABBCCDDEEFF"
   },
   {
     "gameId": "BCES00701",
@@ -69,6 +74,7 @@
     "consoleConnected": "No (Offline)",
     "consoleOnline": "PSN Signed Out",
     "errorCode": "None",
-    "customExplanation": ""
+    "customExplanation": "",
+    "UserKey": "00112233445566778899AABBCCDDEEFF"
   }
 ]
