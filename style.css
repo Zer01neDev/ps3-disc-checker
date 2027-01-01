@@ -448,13 +448,12 @@ tbody tr:last-child td {
   color: #94a3b8;
   font-size: 0.84rem;
 }
-.note-col {
-  min-width: 170px;
-  max-width: 260px;
-  color: #cbd5e1;
-  font-size: 0.85rem;
+.note-col .badge {
   white-space: pre-wrap;
+  border-radius: 12px;
+  line-height: 1.35;
 }
+
 .empty-state {
   text-align: center;
   padding: 2.5rem 1rem;
